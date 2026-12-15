@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>يا مال العز 🇸🇦 | لعبة تعليمية تفاعلية</title>
+    <!-- استيراد خطوط عربية أنيقة مع خطوط احتياطية -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS للتصميم المتجاوب -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        saudi: {
+                            dark: '#064e3b',     // أخضر سعودي داكن
+                            green: '#047857',    // أخضر زمردي
+                            light: '#10b981',    // أخضر فاتح
+                            beige: '#f5efe6',    // بيج رملي دافئ
+                            sand: '#e6d7c3',     // بيج أغمق للبطاقات
+                            brown: '#4a3520',    // بني تراثي داكن
+                            wood: '#785535',     // بني متوسط
+                            gold: '#d4af37',     // ذهبي تراثي
+                            goldLight: '#f3e5ab' // ذهبي فاتح
+                        }
+                    },
+                    fontFamily: {
+                        cairo: ['Cairo', 'Tajawal', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* إعدادات عامة وتصميم الهوية السعودية التراثية */
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            background-color: #f5efe6;
+            color: #4a3520;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+            min-height: 100dvh;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(4, 120, 87, 0.06) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(212, 175, 55, 0.09) 0%, transparent 45%),
+                repeating-linear-gradient(45deg, rgba(120, 85, 53, 0.025) 0px, rgba(120, 85, 53, 0.025) 2px, transparent 2px, transparent 10px);
+        }
+
+        /* زخرفة السدو التراثية للشريط العلوي والسفلي */
+        .sadu-border {
+            height: 10px;
+            width: 100%;
+            background: repeating-linear-gradient(
+                90deg,
+                #064e3b 0px, #064e3b 16px,
+                #d4af37 16px, #d4af37 22px,
+                #785535 22px, #785535 38px,
+                #f5efe6 38px, #f5efe6 44px
+            );
+        }
+
+        /* حركات انتقالية سلسة بين الشاشات */
+        .screen {
+            display: none;
+            opacity: 0;
+            transform: translateY(14px);
+            transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .screen.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* تأثيرات الأزرار التفاعلية */
+        .btn-saudi {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 5px 0 #043927, 0 8px 15px rgba(6, 78, 59, 0.25);
+        }
+        .btn-saudi:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #043927, 0 3px 6px rgba(6, 78, 59, 0.2);
+        }
+
+        .btn-brown {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 5px 0 #2e2012, 0 8px 15px rgba(74, 53, 32, 0.2);
+        }
+        .btn-brown:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #2e2012, 0 3px 6px rgba(74, 53, 32, 0.15);
+        }
+
+        .btn-gold {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 5px 0 #9c7c19, 0 8px 18px rgba(212, 175, 55, 0.35);
+        }
+        .btn-gold:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #9c7c19, 0 3px 8px rgba(212, 175, 55, 0.25);
+        }
+
+        /* تأثير النبض للمواقع التفاعلية على الخريطة */
+        @keyframes pulsePin {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+        .map-pin-pulse {
+            animation: pulsePin 2.4s infinite ease-in-out;
+        }
+
+        /* تأثير الاهتزاز عند الخطأ */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-7px); }
+            40%, 80% { transform: translateX(7px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* تأثير الاحتفال والظهور */
+        @keyframes popIn {
+            0% { transform: scale(0.7); opacity: 0; }
+            70% { transform: scale(1.06); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* تنسيق خانات الحروف */
+        .letter-slot {
+            transition: all 0.2s ease;
+        }
+        .letter-tile {
+            transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 4px 0 #785535;
+        }
+        .letter-tile:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #785535;
+        }
+        .letter-tile:disabled {
+            opacity: 0.35;
+            transform: scale(0.92);
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        /* حاوية قصاصات الاحتفال */
+        #confetti-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 100;
+            overflow: hidden;
+        }
+        .confetti-piece {
+            position: absolute;
+            width: 10px;
+            height: 16px;
+            top: -20px;
+            opacity: 0.9;
+            animation: fall linear forwards;
+        }
+        @keyframes fall {
+            to {
+                transform: translateY(105vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between min-h-screen text-saudi-brown selection:bg-saudi-green selection:text-white">
+
+    <!-- الشريط الزخرفي العلوي -->
+    <div class="sadu-border sticky top-0 z-40 shadow-sm"></div>
+
+    <!-- زر القائمة الجانبية (٣ شرطات في اليسار) -->
+    <button id="students-menu-btn" onclick="openStudentsModal()" aria-label="قائمة الطالبات والمدرسة"
+        class="fixed top-5 left-4 z-50 w-12 h-12 rounded-2xl bg-saudi-dark text-saudi-beige border-2 border-saudi-gold shadow-lg flex flex-col items-center justify-center gap-1.5 hover:bg-saudi-green transition-colors cursor-pointer">
+        <span class="w-6 h-0.5 bg-saudi-gold rounded-full block"></span>
+        <span class="w-6 h-0.5 bg-saudi-gold rounded-full block"></span>
+        <span class="w-6 h-0.5 bg-saudi-gold rounded-full block"></span>
+    </button>
+
+    <!-- زر التحكم بالصوت العائم -->
+    <button id="sound-toggle-btn" onclick="toggleSound()" aria-label="كتم أو تشغيل الصوت"
+        class="fixed bottom-4 left-4 z-50 w-12 h-12 rounded-full bg-saudi-brown text-saudi-beige border-2 border-saudi-gold shadow-lg flex items-center justify-center text-xl hover:bg-saudi-dark transition-colors">
+        🔊
+    </button>
+
+    <!-- حاوية قصاصات الاحتفال -->
+    <div id="confetti-container"></div>
+
+    <!-- ==================== 1. الشاشة الرئيسية ==================== -->
+    <main id="screen-home" class="screen active flex-col items-center justify-center flex-1 px-4 py-6 max-w-xl mx-auto w-full">
+        
+        <!-- شعار وهوية اللعبة -->
+        <div class="text-center mb-6 animate-pop">
+            <!-- أيقونة النخلة والسيفين والهوية السعودية المرسومة بـ SVG -->
+            <div class="w-28 h-28 mx-auto mb-3 bg-gradient-to-br from-saudi-dark to-saudi-green rounded-3xl p-4 shadow-xl border-4 border-saudi-gold flex items-center justify-center relative">
+                <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow">
+                    <!-- أشعة ذهبية خلفية -->
+                    <circle cx="60" cy="60" r="48" fill="none" stroke="#d4af37" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.6"/>
+                    <!-- النخلة -->
+                    <path d="M57 68 L63 68 L61 36 L59 36 Z" fill="#d4af37"/>
+                    <path d="M60 36 C45 26, 30 32, 24 42 C34 38, 46 37, 60 38 Z" fill="#f5efe6"/>
+                    <path d="M60 36 C75 26, 90 32, 96 42 C86 38, 74 37, 60 38 Z" fill="#f5efe6"/>
+                    <path d="M60 36 C46 18, 34 18, 28 24 C38 24, 49 28, 60 36 Z" fill="#d4af37"/>
+                    <path d="M60 36 C74 18, 86 18, 92 24 C82 24, 71 28, 60 36 Z" fill="#d4af37"/>
+                    <path d="M60 35 C55 16, 65 16, 60 35 Z" fill="#f5efe6"/>
+                    <!-- السيفان المتقاطعان -->
+                    <path d="M30 88 Q60 72 92 64 L95 67 Q62 76 32 91 Z" fill="#f5efe6"/>
+                    <path d="M90 88 Q60 72 28 64 L25 67 Q58 76 88 91 Z" fill="#f5efe6"/>
+                    <circle cx="30" cy="90" r="3" fill="#d4af37"/>
+                    <circle cx="90" cy="90" r="3" fill="#d4af37"/>
+                </svg>
+                <span class="absolute -bottom-3 bg-saudi-gold text-saudi-brown text-xs font-extrabold px-3 py-0.5 rounded-full shadow border border-saudi-brown">
+                    المملكة العربية السعودية 🇸🇦
+                </span>
+            </div>
+
+            <h1 class="text-4xl sm:text-5xl font-black text-saudi-dark tracking-tight mt-4 drop-shadow-sm">
+                يا مال العز
+            </h1>
+            <p class="text-saudi-wood font-bold text-base sm:text-lg mt-1">
+                رحلة تفاعلية في ربوع وطننا الغالي
+            </p>
+        </div>
+
+        <!-- بطاقة بيانات اللاعب والتقدم -->
+        <div class="w-full bg-white/90 backdrop-blur-sm rounded-3xl p-5 sm:p-6 shadow-xl border-2 border-saudi-sand mb-6">
+            <label for="player-name-input" class="block text-sm font-extrabold text-saudi-brown mb-2">
+                👤 اسم المستكشف / اللاعب:
+            </label>
+            <input type="text" id="player-name-input" maxlength="22" placeholder="اكتب اسمك هنا يا بطل..."
+                class="w-full px-4 py-3.5 rounded-2xl bg-saudi-beige/70 border-2 border-saudi-wood/30 focus:border-saudi-green focus:bg-white focus:outline-none text-saudi-brown font-bold text-lg transition-all placeholder:text-saudi-wood/50"
+                oninput="savePlayerName(this.value)">
+
+            <!-- ملخص النقاط والأوسمة -->
+            <div class="grid grid-cols-2 gap-3 mt-4">
+                <div class="bg-saudi-beige rounded-2xl p-3 border border-saudi-sand flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-saudi-gold/25 text-saudi-brown flex items-center justify-center text-2xl shrink-0">
+                        ⭐
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold text-saudi-wood">مجموع النقاط</div>
+                        <div id="home-score-display" class="text-xl font-black text-saudi-dark">0</div>
+                    </div>
+                </div>
+                <div class="bg-saudi-beige rounded-2xl p-3 border border-saudi-sand flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-saudi-green/15 text-saudi-dark flex items-center justify-center text-2xl shrink-0">
+                        🏅
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold text-saudi-wood">الأوسمة</div>
+                        <div id="home-badges-display" class="text-xl font-black text-saudi-dark">0 / 4</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- أزرار الشاشة الرئيسية -->
+        <div class="w-full flex flex-col gap-3.5">
+            <button id="start-game-btn" onclick="startGame()"
+                class="btn-saudi w-full py-4 px-6 rounded-2xl bg-gradient-to-l from-saudi-dark to-saudi-green text-white font-black text-xl flex items-center justify-center gap-3 cursor-pointer">
+                <span>🚀</span>
+                <span id="start-btn-text">ابدأ اللعبة</span>
+            </button>
+
+            <button onclick="openInfoModal()"
+                class="btn-brown w-full py-3.5 px-6 rounded-2xl bg-saudi-brown text-saudi-beige font-bold text-lg flex items-center justify-center gap-2 cursor-pointer">
+                <span>ℹ️</span>
+                <span>معلومات اللعبة</span>
+            </button>
+        </div>
+    </main>
+
+    <!-- ==================== 2. شاشة خريطة المملكة العربية السعودية ==================== -->
+    <section id="screen-map" class="screen flex-col items-center flex-1 px-3 sm:px-6 py-4 max-w-4xl mx-auto w-full">
+        
+        <!-- الشريط العلوي للمعلومات -->
+        <header class="w-full bg-white/95 rounded-2xl p-3 shadow-md border border-saudi-sand flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+                <button onclick="goToScreen('screen-home')" class="px-3 py-2 rounded-xl bg-saudi-beige hover:bg-saudi-sand text-saudi-brown font-bold text-sm transition flex items-center gap-1">
+                    <span>🏠</span>
+                    <span>الرئيسية</span>
+                </button>
+                <div class="text-sm font-extrabold text-saudi-dark truncate max-w-[120px] sm:max-w-[180px]" id="map-player-name">
+                    البطل السعودي
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="bg-saudi-beige px-3 py-1.5 rounded-xl border border-saudi-gold/50 flex items-center gap-1.5">
+                    <span>⭐</span>
+                    <span class="font-black text-saudi-dark text-sm sm:text-base" id="map-score">0</span>
+                </div>
+                <div class="bg-saudi-beige px-3 py-1.5 rounded-xl border border-saudi-green/30 flex items-center gap-1.5">
+                    <span>🏅</span>
+                    <span class="font-black text-saudi-dark text-sm sm:text-base" id="map-badges-count">0/4</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- تعليمات الخريطة -->
+        <div class="text-center mb-2">
+            <h2 class="text-xl sm:text-2xl font-black text-saudi-dark">خريطة المملكة العربية السعودية 🇸🇦</h2>
+            <p class="text-xs sm:text-sm font-bold text-saudi-wood">اضغط على أحد المعالم الأربعة لفتح المنطقة واستكشاف أسئلتها</p>
+        </div>
+
+        <!-- حاوية خريطة المملكة التفاعلية -->
+        <div class="relative w-full max-w-2xl bg-gradient-to-b from-[#efe4d2] to-[#e2d0b5] rounded-3xl border-4 border-saudi-wood/40 shadow-2xl p-2 sm:p-4 overflow-hidden my-auto">
+            
+            <!-- زخرفة بوصلة في الزاوية -->
+            <div class="absolute top-3 left-3 opacity-35 pointer-events-none">
+                <svg width="46" height="46" viewBox="0 0 60 60">
+                    <circle cx="30" cy="30" r="26" fill="none" stroke="#4a3520" stroke-width="2"/>
+                    <polygon points="30,4 35,26 56,30 35,34 30,56 25,34 4,30 25,26" fill="#785535"/>
+                    <circle cx="30" cy="30" r="4" fill="#d4af37"/>
+                </svg>
+            </div>
+
+            <!-- اسم البحر الأحمر والخليج العربي كجمالية جغرافية -->
+            <span class="hidden sm:block absolute bottom-12 left-6 text-xs font-extrabold text-saudi-green/50 -rotate-45 pointer-events-none">
+                البحر الأحمر
+            </span>
+            <span class="hidden sm:block absolute top-24 right-8 text-xs font-extrabold text-saudi-green/50 rotate-12 pointer-events-none">
+                الخليج العربي
+            </span>
+
+            <!-- خريطة المملكة العربية السعودية SVG دقيقة الملامح -->
+            <div class="relative w-full aspect-[4/3.4] sm:aspect-[4/3.1]">
+                <svg viewBox="0 0 800 620" class="w-full h-full drop-shadow-lg" preserveAspectRatio="xMidYMid meet">
+                    <defs>
+                        <linearGradient id="saudiMapGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#f7efe2"/>
+                            <stop offset="50%" stop-color="#ebd9be"/>
+                            <stop offset="100%" stop-color="#dec39b"/>
+                        </linearGradient>
+                        <filter id="mapShadow" x="-10%" y="-10%" width="120%" height="120%">
+                            <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#4a3520" flood-opacity="0.25"/>
+                        </filter>
+                    </defs>
+
+                    <!-- حدود خريطة المملكة العربية السعودية الطبيعية -->
+                    <path d="M 145,120 
+                             L 185,95 L 220,65 L 255,82 L 295,62 L 335,98 L 385,125 L 445,155 L 495,180 
+                             L 535,195 L 555,225 L 585,255 L 620,285 L 650,315 L 642,355 L 625,395 
+                             L 560,425 L 495,465 L 435,495 L 385,515 L 355,545 L 325,555 L 305,535 
+                             L 285,515 L 265,485 L 245,450 L 225,410 L 205,365 L 185,320 L 165,270 
+                             L 145,220 L 130,175 Z"
+                          fill="url(#saudiMapGrad)"
+                          stroke="#785535"
+                          stroke-width="6"
+                          stroke-linejoin="round"
+                          filter="url(#mapShadow)"/>
+
+                    <!-- خطوط تضاريس داخلية جمالية خفيفة -->
+                    <path d="M 220,180 Q 350,210 480,260" fill="none" stroke="#c8ab82" stroke-width="2" stroke-dasharray="8 6" opacity="0.6"/>
+                    <path d="M 260,330 Q 400,360 540,380" fill="none" stroke="#c8ab82" stroke-width="2" stroke-dasharray="8 6" opacity="0.6"/>
+                    
+                    <!-- خطوط ربط بين المناطق الأربع -->
+                    <path d="M 435,285 L 235,275 L 225,380 L 255,415 Z" fill="none" stroke="#047857" stroke-width="2.5" stroke-dasharray="6 6" opacity="0.45"/>
+                </svg>
+
+                <!-- المواقع التفاعلية الأربعة فوق الخريطة -->
+                <!-- 1. الرياض (وسط المملكة) -->
+                <button onclick="selectRegion('riyadh')" id="pin-riyadh"
+                    style="top: 34%; right: 34%;"
+                    class="map-pin-pulse absolute -translate-x-1/2 -translate-y-1/2 group flex flex-col items-center cursor-pointer focus:outline-none z-10">
+                    <div id="card-riyadh" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white border-3 border-saudi-green shadow-xl p-1.5 flex flex-col items-center justify-center transition-transform group-hover:scale-110 relative">
+                        <!-- أيقونة برج الفيصلية والمملكة -->
+                        <svg viewBox="0 0 80 80" class="w-11 h-11 sm:w-13 sm:h-13">
+                            <!-- برج المملكة -->
+                            <path d="M18 72 L22 14 L27 14 L27 25 L33 25 L33 14 L38 14 L42 72 Z" fill="#047857"/>
+                            <path d="M27 18 Q30 27 33 18" fill="none" stroke="#f5efe6" stroke-width="2"/>
+                            <!-- برج الفيصلية -->
+                            <polygon points="56,10 45,72 67,72" fill="#785535"/>
+                            <circle cx="56" cy="26" r="4.5" fill="#d4af37"/>
+                            <line x1="56" y1="3" x2="56" y2="12" stroke="#4a3520" stroke-width="2"/>
+                        </svg>
+                        <span id="status-riyadh" class="absolute -top-2 -left-2 w-6 h-6 rounded-full bg-saudi-gold text-saudi-brown text-xs font-black flex items-center justify-center shadow border border-white">🔒</span>
+                    </div>
+                    <span id="label-riyadh" class="hidden mt-1 px-2.5 py-0.5 rounded-full bg-saudi-dark text-white text-xs sm:text-sm font-extrabold shadow-md whitespace-nowrap">
+                        الرياض
+                    </span>
+                </button>
+
+                <!-- 2. المدينة المنورة (شمال غرب الحجاز) -->
+                <button onclick="selectRegion('madinah')" id="pin-madinah"
+                    style="top: 32%; right: 66%;"
+                    class="map-pin-pulse absolute -translate-x-1/2 -translate-y-1/2 group flex flex-col items-center cursor-pointer focus:outline-none z-10">
+                    <div id="card-madinah" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white border-3 border-saudi-green shadow-xl p-1.5 flex flex-col items-center justify-center transition-transform group-hover:scale-110 relative">
+                        <!-- أيقونة المسجد النبوي والقبة الخضراء -->
+                        <svg viewBox="0 0 80 80" class="w-11 h-11 sm:w-13 sm:h-13">
+                            <!-- مئذنة -->
+                            <rect x="14" y="16" width="6" height="54" fill="#d4af37" rx="1"/>
+                            <polygon points="17,8 13,16 21,16" fill="#047857"/>
+                            <rect x="60" y="16" width="6" height="54" fill="#d4af37" rx="1"/>
+                            <polygon points="63,8 59,16 67,16" fill="#047857"/>
+                            <!-- القبة الخضراء -->
+                            <path d="M24 46 C24 24, 56 24, 56 46 Z" fill="#047857"/>
+                            <circle cx="40" cy="24" r="2.5" fill="#d4af37"/>
+                            <!-- مبنى المسجد -->
+                            <rect x="20" y="46" width="40" height="24" fill="#f5efe6" stroke="#785535" stroke-width="2"/>
+                            <path d="M28 70 V56 A4 4 0 0 1 36 56 V70 M44 70 V56 A4 4 0 0 1 52 56 V70" fill="#785535"/>
+                        </svg>
+                        <span id="status-madinah" class="absolute -top-2 -left-2 w-6 h-6 rounded-full bg-saudi-gold text-saudi-brown text-xs font-black flex items-center justify-center shadow border border-white">🔒</span>
+                    </div>
+                    <span id="label-madinah" class="hidden mt-1 px-2.5 py-0.5 rounded-full bg-saudi-dark text-white text-xs sm:text-sm font-extrabold shadow-md whitespace-nowrap">
+                        المدينة المنورة
+                    </span>
+                </button>
+
+                <!-- 3. جدة (ساحل البحر الأحمر) -->
+                <button onclick="selectRegion('jeddah')" id="pin-jeddah"
+                    style="top: 56%; right: 74%;"
+                    class="map-pin-pulse absolute -translate-x-1/2 -translate-y-1/2 group flex flex-col items-center cursor-pointer focus:outline-none z-10">
+                    <div id="card-jeddah" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white border-3 border-saudi-green shadow-xl p-1.5 flex flex-col items-center justify-center transition-transform group-hover:scale-110 relative">
+                        <!-- أيقونة نافورة الملك فهد وكورنيش جدة -->
+                        <svg viewBox="0 0 80 80" class="w-11 h-11 sm:w-13 sm:h-13">
+                            <!-- أمواج البحر -->
+                            <path d="M10 64 Q25 58 40 64 T70 64 L70 72 L10 72 Z" fill="#0284c7"/>
+                            <!-- عمود نافورة الملك فهد -->
+                            <path d="M40 62 L40 12" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+                            <path d="M40 18 Q26 30 22 48" fill="none" stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round"/>
+                            <path d="M40 18 Q54 30 58 48" fill="none" stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round"/>
+                            <path d="M40 28 Q31 38 29 52" fill="none" stroke="#bae6fd" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M40 28 Q49 38 51 52" fill="none" stroke="#bae6fd" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                        <span id="status-jeddah" class="absolute -top-2 -left-2 w-6 h-6 rounded-full bg-saudi-gold text-saudi-brown text-xs font-black flex items-center justify-center shadow border border-white">🔒</span>
+                    </div>
+                    <span id="label-jeddah" class="hidden mt-1 px-2.5 py-0.5 rounded-full bg-saudi-dark text-white text-xs sm:text-sm font-extrabold shadow-md whitespace-nowrap">
+                        جدة
+                    </span>
+                </button>
+
+                <!-- 4. مكة المكرمة (غرب المملكة) -->
+                <button onclick="selectRegion('makkah')" id="pin-makkah"
+                    style="top: 66%; right: 55%;"
+                    class="map-pin-pulse absolute -translate-x-1/2 -translate-y-1/2 group flex flex-col items-center cursor-pointer focus:outline-none z-10">
+                    <div id="card-makkah" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white border-3 border-saudi-green shadow-xl p-1.5 flex flex-col items-center justify-center transition-transform group-hover:scale-110 relative">
+                        <!-- أيقونة الكعبة المشرفة -->
+                        <svg viewBox="0 0 80 80" class="w-11 h-11 sm:w-13 sm:h-13">
+                            <!-- قاعدة الكعبة -->
+                            <rect x="18" y="20" width="44" height="46" rx="3" fill="#1c1917"/>
+                            <!-- حزام الكعبة الذهبي -->
+                            <rect x="18" y="30" width="44" height="6" fill="#d4af37"/>
+                            <!-- زخارف الحزام -->
+                            <line x1="22" y1="33" x2="58" y2="33" stroke="#4a3520" stroke-width="1.5" stroke-dasharray="3 2"/>
+                            <!-- باب الكعبة -->
+                            <rect x="44" y="42" width="9" height="16" rx="1" fill="#d4af37"/>
+                            <!-- قاعدة رخامية -->
+                            <rect x="14" y="66" width="52" height="5" rx="2" fill="#d6d3d1"/>
+                        </svg>
+                        <span id="status-makkah" class="absolute -top-2 -left-2 w-6 h-6 rounded-full bg-saudi-gold text-saudi-brown text-xs font-black flex items-center justify-center shadow border border-white">🔒</span>
+                    </div>
+                    <span id="label-makkah" class="hidden mt-1 px-2.5 py-0.5 rounded-full bg-saudi-dark text-white text-xs sm:text-sm font-extrabold shadow-md whitespace-nowrap">
+                        مكة المكرمة
+                    </span>
+                </button>
+            </div>
+        </div>
+
+        <!-- شريط الأوسمة وزر الانتقال للعبارات الوطنية -->
+        <div class="w-full max-w-2xl mt-3 flex flex-col gap-3">
+            <!-- عرض الأوسمة الأربعة -->
+            <div class="bg-white/90 rounded-2xl p-3 border border-saudi-sand flex items-center justify-around shadow-sm" id="map-badges-bar">
+                <!-- يتم تعبئتها ديناميكياً -->
+            </div>
+
+            <!-- زر الانتقال إلى أكمل العبارة الوطنية (يظهر عند إكمال المناطق الأربع) -->
+            <button id="go-phrases-btn" onclick="startNationalPhrases()"
+                class="hidden btn-gold w-full py-4 px-6 rounded-2xl bg-gradient-to-l from-saudi-gold to-amber-400 text-saudi-brown font-black text-lg sm:text-xl items-center justify-center gap-2 cursor-pointer animate-pop">
+                <span>🇸🇦</span>
+                <span>أكملت جميع المناطق! انتقل إلى: أكمل العبارة الوطنية</span>
+                <span>⬅️</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- ==================== 3. شاشة فتح المنطقة (ترتيب الحروف) ==================== -->
+    <section id="screen-unlock" class="screen flex-col items-center justify-between flex-1 px-4 py-5 max-w-xl mx-auto w-full">
+        
+        <!-- شريط علوي -->
+        <div class="w-full flex items-center justify-between">
+            <button onclick="goToScreen('screen-map')" class="px-4 py-2 rounded-xl bg-white border border-saudi-sand text-saudi-brown font-bold text-sm shadow-sm flex items-center gap-1">
+                <span>🗺️</span>
+                <span>العودة للخريطة</span>
+            </button>
+            <span class="px-3 py-1 rounded-full bg-saudi-gold/25 text-saudi-brown font-extrabold text-xs">
+                مرحلة فتح المنطقة 🔐
+            </span>
+        </div>
+
+        <!-- بطاقة المعلم والتلميح -->
+        <div class="w-full bg-white rounded-3xl p-5 sm:p-6 shadow-xl border-2 border-saudi-sand text-center my-4">
+            <div id="unlock-landmark-svg" class="w-28 h-28 mx-auto mb-3 bg-saudi-beige rounded-3xl p-3 border-2 border-saudi-gold flex items-center justify-center shadow-inner">
+                <!-- رسم المعلم -->
+            </div>
+            <h2 class="text-xl sm:text-2xl font-black text-saudi-dark mb-1">رتّب الحروف لفتح المنطقة</h2>
+            <p id="unlock-hint" class="text-sm font-bold text-saudi-wood bg-saudi-beige/80 py-2 px-4 rounded-xl inline-block">
+                تلميح المعلم
+            </p>
+
+            <!-- خانات الحروف المستهدفة -->
+            <div id="target-slots-container" class="flex flex-col items-center justify-center gap-2.5 my-6">
+                <!-- يتم توليد صفوف الكلمات وخانات الحروف هنا -->
+            </div>
+
+            <!-- رسالة حالة الترتيب -->
+            <div id="unlock-feedback" class="h-7 text-base font-extrabold"></div>
+
+            <!-- أزرار الحروف المبعثرة -->
+            <div id="scrambled-letters-container" class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 mt-3 p-3 bg-saudi-beige/60 rounded-2xl border border-saudi-sand">
+                <!-- يتم توليد أزرار الحروف هنا -->
+            </div>
+
+            <!-- أزرار التحكم بالحروف -->
+            <div class="flex items-center justify-center gap-3 mt-5">
+                <button onclick="undoLastLetter()" class="px-4 py-2.5 rounded-xl bg-saudi-sand hover:bg-saudi-wood hover:text-white text-saudi-brown font-bold text-sm transition flex items-center gap-1.5">
+                    <span>⌫</span>
+                    <span>مسح آخر حرف</span>
+                </button>
+                <button onclick="resetUnlockLetters()" class="px-4 py-2.5 rounded-xl bg-saudi-beige hover:bg-saudi-sand text-saudi-brown font-bold text-sm border border-saudi-wood/20 transition flex items-center gap-1.5">
+                    <span>🔄</span>
+                    <span>إعادة الترتيب</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="h-2"></div>
+    </section>
+
+    <!-- ==================== 4. شاشة أسئلة المنطقة ==================== -->
+    <section id="screen-quiz" class="screen flex-col items-center justify-between flex-1 px-4 py-5 max-w-xl mx-auto w-full">
+        
+        <!-- شريط معلومات المنطقة والنقاط -->
+        <div class="w-full bg-white rounded-2xl p-3.5 shadow-md border border-saudi-sand flex items-center justify-between">
+            <button onclick="goToScreen('screen-map')" class="px-3 py-1.5 rounded-xl bg-saudi-beige text-saudi-brown font-bold text-xs sm:text-sm">
+                🗺️ الخريطة
+            </button>
+            <div class="text-center">
+                <div id="quiz-region-title" class="font-black text-saudi-dark text-base sm:text-lg">منطقة الرياض</div>
+                <div id="quiz-progress-text" class="text-xs font-bold text-saudi-wood">السؤال 1 من 3</div>
+            </div>
+            <div class="bg-saudi-beige px-3 py-1.5 rounded-xl border border-saudi-gold/60 font-black text-saudi-dark text-sm">
+                ⭐ <span id="quiz-score">0</span>
+            </div>
+        </div>
+
+        <!-- شريط التقدم المرئي -->
+        <div class="w-full bg-saudi-sand/60 h-2.5 rounded-full overflow-hidden my-3">
+            <div id="quiz-progress-bar" class="bg-saudi-green h-full transition-all duration-300 rounded-full" style="width: 33%"></div>
+        </div>
+
+        <!-- بطاقة السؤال والخيارات -->
+        <div class="w-full bg-white rounded-3xl p-5 sm:p-6 shadow-xl border-2 border-saudi-sand my-auto">
+            <div class="inline-block px-3 py-1 rounded-full bg-saudi-green/10 text-saudi-dark font-extrabold text-xs mb-3">
+                اختر الإجابة الصحيحة (+10 نقاط)
+            </div>
+            <h3 id="quiz-question-text" class="text-xl sm:text-2xl font-black text-saudi-brown leading-relaxed mb-6">
+                نص السؤال يظهر هنا؟
+            </h3>
+
+            <!-- الخيارات الثلاثة -->
+            <div id="quiz-options-container" class="flex flex-col gap-3">
+                <!-- أزرار الخيارات -->
+            </div>
+
+            <!-- صندوق التغذية الراجعة ومجموع النقاط بعد الإجابة -->
+            <div id="quiz-feedback-box" class="hidden mt-5 p-4 rounded-2xl border-2 text-center animate-pop">
+                <div id="quiz-feedback-title" class="text-lg font-black mb-1"></div>
+                <div id="quiz-feedback-detail" class="text-sm font-bold"></div>
+            </div>
+
+            <!-- زر السؤال التالي -->
+            <button id="quiz-next-btn" onclick="nextQuestion()"
+                class="hidden btn-saudi w-full mt-5 py-3.5 px-6 rounded-2xl bg-saudi-dark text-white font-black text-lg items-center justify-center gap-2 cursor-pointer">
+                <span id="quiz-next-btn-text">السؤال التالي</span>
+                <span>⬅️</span>
+            </button>
+        </div>
+
+        <div class="h-2"></div>
+    </section>
+
+    <!-- ==================== 5. شاشة أكمل العبارة الوطنية ==================== -->
+    <section id="screen-phrases" class="screen flex-col items-center justify-between flex-1 px-4 py-5 max-w-xl mx-auto w-full">
+        
+        <!-- الشريط العلوي -->
+        <div class="w-full bg-white rounded-2xl p-3.5 shadow-md border border-saudi-gold flex items-center justify-between">
+            <button onclick="goToScreen('screen-map')" class="px-3 py-1.5 rounded-xl bg-saudi-beige text-saudi-brown font-bold text-xs sm:text-sm">
+                🗺️ الخريطة
+            </button>
+            <div class="text-center">
+                <h2 class="font-black text-saudi-dark text-base sm:text-lg">أكمل العبارة الوطنية 🇸🇦</h2>
+                <div id="phrase-progress-text" class="text-xs font-bold text-saudi-wood">العبارة 1 من 3</div>
+            </div>
+            <div class="bg-saudi-beige px-3 py-1.5 rounded-xl border border-saudi-gold font-black text-saudi-dark text-sm">
+                ⭐ <span id="phrase-score">0</span>
+            </div>
+        </div>
+
+        <!-- بطاقة العبارة الوطنية -->
+        <div class="w-full bg-gradient-to-b from-white to-saudi-beige/50 rounded-3xl p-6 shadow-xl border-2 border-saudi-gold my-auto">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-saudi-dark text-saudi-gold flex items-center justify-center text-3xl shadow-md">
+                🇸🇦
+            </div>
+            
+            <p class="text-center text-xs font-extrabold text-saudi-green mb-2">
+                اختر الكلمة أو العبارة المناسبة لإكمال الجملة الوطنية:
+            </p>
+
+            <div class="bg-saudi-beige border-2 border-saudi-wood/25 rounded-2xl p-5 mb-6 text-center shadow-inner">
+                <h3 id="phrase-text" class="text-xl sm:text-2xl font-black text-saudi-dark leading-loose">
+                    دمت يا وطني رمزاً لـ ______
+                </h3>
+            </div>
+
+            <!-- خيارات العبارة -->
+            <div id="phrase-options-container" class="flex flex-col gap-3">
+                <!-- الخيارات -->
+            </div>
+
+            <!-- نتيجة العبارة -->
+            <div id="phrase-feedback-box" class="hidden mt-5 p-4 rounded-2xl border-2 text-center animate-pop">
+                <div id="phrase-feedback-title" class="text-lg font-black mb-1"></div>
+                <div id="phrase-feedback-detail" class="text-sm font-bold"></div>
+            </div>
+
+            <!-- زر التالي -->
+            <button id="phrase-next-btn" onclick="nextPhrase()"
+                class="hidden btn-gold w-full mt-5 py-3.5 px-6 rounded-2xl bg-saudi-gold text-saudi-brown font-black text-lg items-center justify-center gap-2 cursor-pointer">
+                <span id="phrase-next-btn-text">العبارة التالية</span>
+                <span>⬅️</span>
+            </button>
+        </div>
+
+        <div class="h-2"></div>
+    </section>
+
+    <!-- ==================== 6. شاشة النهاية والفوز ==================== -->
+    <section id="screen-end" class="screen flex-col items-center justify-center flex-1 px-4 py-6 max-w-xl mx-auto w-full">
+        
+        <div class="w-full bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border-4 border-saudi-gold text-center animate-pop relative overflow-hidden">
+            
+            <!-- شريط علوي ذهبي -->
+            <div class="w-24 h-24 mx-auto mb-4 rounded-full bg-gradient-to-br from-saudi-dark to-saudi-green border-4 border-saudi-gold flex items-center justify-center text-5xl shadow-xl">
+                🏆
+            </div>
+
+            <h1 class="text-3xl sm:text-4xl font-black text-saudi-dark mb-2">
+                يا مال العز! 🇸🇦
+            </h1>
+            
+            <p class="text-base sm:text-lg font-extrabold text-saudi-wood leading-relaxed mb-4">
+                أحسنت يا <span id="end-player-name" class="text-saudi-green underline decoration-saudi-gold">البطل</span>، لقد أكملت رحلة العز والفخر والانتماء للوطن.
+            </p>
+
+            <!-- بطاقة مجموع النقاط النهائي -->
+            <div class="bg-gradient-to-l from-saudi-dark to-saudi-green text-white rounded-2xl p-4 mb-5 shadow-lg border-2 border-saudi-gold">
+                <div class="text-sm font-bold text-saudi-goldLight">مجموع النقاط النهائي</div>
+                <div class="text-4xl font-black mt-1 flex items-center justify-center gap-2">
+                    <span>⭐</span>
+                    <span id="end-final-score">0</span>
+                    <span class="text-base font-bold opacity-85">نقطة</span>
+                </div>
+            </div>
+
+            <!-- الأوسمة التي حصل عليها اللاعب -->
+            <div class="mb-6">
+                <h3 class="text-sm font-extrabold text-saudi-brown mb-3">🏅 الأوسمة الوطنية المكتسبة:</h3>
+                <div id="end-badges-grid" class="grid grid-cols-2 gap-2.5">
+                    <!-- الأوسمة الأربعة -->
+                </div>
+            </div>
+
+            <!-- أزرار شاشة النهاية -->
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button onclick="resetAndReplay()"
+                    class="btn-saudi flex-1 py-4 px-5 rounded-2xl bg-saudi-dark text-white font-black text-lg flex items-center justify-center gap-2 cursor-pointer">
+                    <span>🔄</span>
+                    <span>إعادة اللعب</span>
+                </button>
+                <button onclick="goToScreen('screen-home')"
+                    class="btn-brown py-4 px-5 rounded-2xl bg-saudi-brown text-saudi-beige font-bold text-base flex items-center justify-center gap-2 cursor-pointer">
+                    <span>🏠</span>
+                    <span>الرئيسية</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== نافذة أسماء الطالبات والمدرسة المنبثقة ==================== -->
+    <div id="students-modal" onclick="if(event.target === this) closeStudentsModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 border-4 border-saudi-gold shadow-2xl animate-pop">
+            <div class="flex items-center justify-between border-b border-saudi-sand pb-3 mb-4">
+                <h3 class="text-xl font-black text-saudi-dark flex items-center gap-2">
+                    <span>🎓</span>
+                    <span>فريق العمل</span>
+                </h3>
+                <button onclick="closeStudentsModal()" class="w-9 h-9 rounded-full bg-saudi-beige text-saudi-brown font-black flex items-center justify-center hover:bg-saudi-sand cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <div class="space-y-3 text-base font-bold text-saudi-brown leading-relaxed bg-saudi-beige/70 p-4 rounded-2xl border border-saudi-sand">
+                <div>
+                    <div class="text-saudi-green font-black mb-1">اسماء الطالبات /</div>
+                    <div class="pr-2 space-y-1 text-saudi-dark font-extrabold">
+                        <div>رنيم يحيى عقيلي /4</div>
+                        <div>رؤى سامي عقيلي/1</div>
+                    </div>
+                </div>
+                <div class="pt-2 border-t border-saudi-wood/20">
+                    <span class="text-saudi-green font-black">اسم المدرسه/</span>
+                    <span class="text-saudi-dark font-extrabold">الثانويه الثالثه بالاحد</span>
+                </div>
+            </div>
+
+            <button onclick="closeStudentsModal()" class="btn-saudi w-full mt-5 py-3 rounded-2xl bg-saudi-green text-white font-black text-base cursor-pointer">
+                إغلاق
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== نافذة معلومات اللعبة المنبثقة ==================== -->
+    <div id="info-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 border-4 border-saudi-gold shadow-2xl animate-pop">
+            <div class="flex items-center justify-between border-b border-saudi-sand pb-3 mb-4">
+                <h3 class="text-xl font-black text-saudi-dark flex items-center gap-2">
+                    <span>🇸🇦</span>
+                    <span>عن لعبة يا مال العز</span>
+                </h3>
+                <button onclick="closeInfoModal()" class="w-9 h-9 rounded-full bg-saudi-beige text-saudi-brown font-black flex items-center justify-center hover:bg-saudi-sand">
+                    ✕
+                </button>
+            </div>
+
+            <div class="space-y-3 text-sm font-bold text-saudi-brown leading-relaxed">
+                <p>
+                    <span class="text-saudi-green font-black">🎯 فكرة اللعبة:</span>
+                    رحلة تعليمية ممتعة للتعرف على أبرز مناطق ومعالم المملكة العربية السعودية وتاريخها العريق.
+                </p>
+                <p>
+                    <span class="text-saudi-green font-black">🗺️ طريقة اللعب:</span>
+                    اختر منطقة من خريطة المملكة، ثم رتّب الحروف المبعثرة لفتح المنطقة، وأجب عن أسئلتها لتحصل على وسام المنطقة!
+                </p>
+                <p>
+                    <span class="text-saudi-green font-black">⭐ نظام النقاط:</span>
+                    كل إجابة صحيحة تمنحك <span class="text-saudi-dark font-black">10 نقاط</span>، وبعد إكمال المناطق الأربع تنتقل إلى فقرة <span class="text-saudi-dark font-black">«أكمل العبارة الوطنية»</span>.
+                </p>
+                <p class="bg-saudi-beige p-3 rounded-xl text-xs text-saudi-wood">
+                    💾 يتم حفظ اسمك ونقاطك وأوسمتك تلقائياً في متصفحك لتتمكن من إكمال رحلتك في أي وقت.
+                </p>
+            </div>
+
+            <button onclick="closeInfoModal()" class="btn-saudi w-full mt-5 py-3 rounded-2xl bg-saudi-green text-white font-black text-base cursor-pointer">
+                فهمت، هيا ننطلق! 🚀
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== نافذة الحصول على وسام المنطقة ==================== -->
+    <div id="badge-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 border-4 border-saudi-gold shadow-2xl text-center animate-pop">
+            <div class="text-5xl mb-2">🎉</div>
+            <h3 class="text-2xl font-black text-saudi-dark mb-1">مبارك يا بطل!</h3>
+            <p id="badge-modal-subtitle" class="text-sm font-bold text-saudi-wood mb-4">أكملت أسئلة المنطقة بنجاح وحصلت على:</p>
+            
+            <div class="bg-gradient-to-b from-saudi-beige to-saudi-sand/60 rounded-2xl p-4 border-2 border-saudi-gold mb-5">
+                <div id="badge-modal-icon" class="text-5xl mb-2">🏅</div>
+                <div id="badge-modal-name" class="text-xl font-black text-saudi-dark">وسام العز</div>
+            </div>
+
+            <button onclick="closeBadgeModal()" class="btn-saudi w-full py-3.5 rounded-2xl bg-saudi-dark text-white font-black text-lg cursor-pointer">
+                العودة للخريطة 🗺️
+            </button>
+        </div>
+    </div>
+
+    <!-- الشريط الزخرفي السفلي -->
+    <div class="sadu-border mt-auto"></div>
+
+    <!-- ==================== منطق اللعبة والبيانات (JavaScript) ==================== -->
+    <script>
+        /* =====================================================================
+           1. قاعدة بيانات المناطق، الأسئلة، والعبارات الوطنية (معتمدة حرفياً)
+           ===================================================================== */
+        const GAME_DATA = {
+            regions: {
+                riyadh: {
+                    id: 'riyadh',
+                    name: 'الرياض',
+                    words: ['الرياض'],
+                    hint: 'عاصمة المملكة العربية السعودية، وتحتضن برج الفيصلية وبرج المملكة',
+                    badgeName: 'وسام قلب الوطن (الرياض)',
+                    badgeIcon: '🏙️',
+                    svg: `<svg viewBox="0 0 80 80" class="w-full h-full">
+                            <path d="M18 72 L22 14 L27 14 L27 25 L33 25 L33 14 L38 14 L42 72 Z" fill="#047857"/>
+                            <path d="M27 18 Q30 27 33 18" fill="none" stroke="#f5efe6" stroke-width="2"/>
+                            <polygon points="56,10 45,72 67,72" fill="#785535"/>
+                            <circle cx="56" cy="26" r="4.5" fill="#d4af37"/>
+                            <line x1="56" y1="3" x2="56" y2="12" stroke="#4a3520" stroke-width="2"/>
+                          </svg>`,
+                    questions: [
+                        {
+                            q: 'ما اسم الحي التاريخي الذي ارتبط ببداية الدولة السعودية؟',
+                            options: ['أ) جدة', 'ب) الدرعية', 'ج) جازان'],
+                            correct: 'ب) الدرعية'
+                        },
+                        {
+                            q: 'ما اسم البرج الشهير في الرياض الذي يتميز بوجود فتحة دائرية في أعلاه؟',
+                            options: ['أ) برج المملكة', 'ب) برج الفيصلية', 'ج) برج التلفزيون'],
+                            correct: 'ب) برج الفيصلية'
+                        },
+                        {
+                            q: 'ما اسم المتحف الوطني المعروف في مدينة الرياض؟',
+                            options: ['أ) متحف اللوفر', 'ب) المتحف الوطني السعودي', 'ج) متحف جدة'],
+                            correct: 'ب) المتحف الوطني السعودي'
+                        }
+                    ]
+                },
+                makkah: {
+                    id: 'makkah',
+                    name: 'مكة المكرمة',
+                    words: ['مكة', 'المكرمة'],
+                    hint: 'أقدس بقاع الأرض، وفيها المسجد الحرام والكعبة المشرفة',
+                    badgeName: 'وسام البلد الأمين (مكة المكرمة)',
+                    badgeIcon: '🕋',
+                    svg: `<svg viewBox="0 0 80 80" class="w-full h-full">
+                            <rect x="18" y="20" width="44" height="46" rx="3" fill="#1c1917"/>
+                            <rect x="18" y="30" width="44" height="6" fill="#d4af37"/>
+                            <line x1="22" y1="33" x2="58" y2="33" stroke="#4a3520" stroke-width="1.5" stroke-dasharray="3 2"/>
+                            <rect x="44" y="42" width="9" height="16" rx="1" fill="#d4af37"/>
+                            <rect x="14" y="66" width="52" height="5" rx="2" fill="#d6d3d1"/>
+                          </svg>`,
+                    questions: [
+                        {
+                            q: 'ما اسم المسجد الذي توجد فيه الكعبة المشرفة؟',
+                            options: ['أ) المسجد النبوي', 'ب) المسجد الحرام', 'ج) مسجد قباء'],
+                            correct: 'ب) المسجد الحرام'
+                        },
+                        {
+                            q: 'ما اسم البئر المشهورة في مكة المكرمة؟',
+                            options: ['أ) بئر زمزم', 'ب) بئر رومة', 'ج) بئر هداج'],
+                            correct: 'أ) بئر زمزم'
+                        },
+                        {
+                            q: 'ما اسم الجبل الذي يوجد فيه غار حراء؟',
+                            options: ['أ) جبل أحد', 'ب) جبل النور', 'ج) جبل عرفة'],
+                            correct: 'ب) جبل النور'
+                        },
+                        {
+                            q: 'ما اسم المشعر الذي يقف فيه الحجاج في يوم عرفة؟',
+                            options: ['أ) منى', 'ب) مزدلفة', 'ج) عرفات'],
+                            correct: 'ج) عرفات'
+                        }
+                    ]
+                },
+                jeddah: {
+                    id: 'jeddah',
+                    name: 'جدة',
+                    words: ['جدة'],
+                    hint: 'عروس البحر الأحمر، وتشتهر بنافورة الملك فهد وكورنيشها الجميل',
+                    badgeName: 'وسام عروس البحر (جدة)',
+                    badgeIcon: '🌊',
+                    svg: `<svg viewBox="0 0 80 80" class="w-full h-full">
+                            <path d="M10 64 Q25 58 40 64 T70 64 L70 72 L10 72 Z" fill="#0284c7"/>
+                            <path d="M40 62 L40 12" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+                            <path d="M40 18 Q26 30 22 48" fill="none" stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round"/>
+                            <path d="M40 18 Q54 30 58 48" fill="none" stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round"/>
+                            <path d="M40 28 Q31 38 29 52" fill="none" stroke="#bae6fd" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M40 28 Q49 38 51 52" fill="none" stroke="#bae6fd" stroke-width="2" stroke-linecap="round"/>
+                          </svg>`,
+                    questions: [
+                        {
+                            q: 'على أي بحر تطل مدينة جدة؟',
+                            options: ['أ) البحر الأحمر', 'ب) الخليج العربي', 'ج) بحر العرب'],
+                            correct: 'أ) البحر الأحمر'
+                        },
+                        {
+                            q: 'ما اسم المنطقة التاريخية المشهورة ببيوتها القديمة في جدة؟',
+                            options: ['أ) البلد', 'ب) العلا', 'ج) الطريف'],
+                            correct: 'أ) البلد'
+                        },
+                        {
+                            q: 'ما اسم الواجهة البحرية المشهورة في جدة؟',
+                            options: ['أ) كورنيش جدة', 'ب) كورنيش الدمام', 'ج) كورنيش جازان'],
+                            correct: 'أ) كورنيش جدة'
+                        },
+                        {
+                            q: 'ما اسم النافورة المشهورة في مدينة جدة؟',
+                            options: ['أ) نافورة الرياض', 'ب) نافورة الملك فهد', 'ج) نافورة الدرعية'],
+                            correct: 'ب) نافورة الملك فهد'
+                        }
+                    ]
+                },
+                madinah: {
+                    id: 'madinah',
+                    name: 'المدينة المنورة',
+                    words: ['المدينة', 'المنورة'],
+                    hint: 'طيبة الطيبة، تضم المسجد النبوي الشريف ومسجد قباء',
+                    badgeName: 'وسام طيبة الطيبة (المدينة المنورة)',
+                    badgeIcon: '🕌',
+                    svg: `<svg viewBox="0 0 80 80" class="w-full h-full">
+                            <rect x="14" y="16" width="6" height="54" fill="#d4af37" rx="1"/>
+                            <polygon points="17,8 13,16 21,16" fill="#047857"/>
+                            <rect x="60" y="16" width="6" height="54" fill="#d4af37" rx="1"/>
+                            <polygon points="63,8 59,16 67,16" fill="#047857"/>
+                            <path d="M24 46 C24 24, 56 24, 56 46 Z" fill="#047857"/>
+                            <circle cx="40" cy="24" r="2.5" fill="#d4af37"/>
+                            <rect x="20" y="46" width="40" height="24" fill="#f5efe6" stroke="#785535" stroke-width="2"/>
+                            <path d="M28 70 V56 A4 4 0 0 1 36 56 V70 M44 70 V56 A4 4 0 0 1 52 56 V70" fill="#785535"/>
+                          </svg>`,
+                    questions: [
+                        {
+                            q: 'ما اسم أول مسجد بُني في الإسلام؟',
+                            options: ['أ) المسجد النبوي', 'ب) مسجد قباء', 'ج) مسجد القبلتين'],
+                            correct: 'ب) مسجد قباء'
+                        },
+                        {
+                            q: 'ما اسم الجبل الشهير الذي وقعت عنده غزوة أحد؟',
+                            options: ['أ) جبل النور', 'ب) جبل أحد', 'ج) جبل عرفة'],
+                            correct: 'ب) جبل أحد'
+                        },
+                        {
+                            q: 'ما اسم المسجد الذي ارتبط بتحويل القبلة؟',
+                            options: ['أ) مسجد قباء', 'ب) المسجد النبوي', 'ج) مسجد القبلتين'],
+                            correct: 'ج) مسجد القبلتين'
+                        },
+                        {
+                            q: 'ما اسم المتحف الموجود في مبنى محطة سكة حديد الحجاز التاريخية؟',
+                            options: ['أ) متحف المدينة المنورة', 'ب) المتحف الوطني السعودي', 'ج) متحف جدة'],
+                            correct: 'أ) متحف المدينة المنورة'
+                        }
+                    ]
+                }
+            },
+            nationalPhrases: [
+                {
+                    text: 'دمت يا وطني رمزاً لـ ______',
+                    options: ['العز والفخر.', 'البحر والجبال.', 'المغامرات والأحلام.'],
+                    correct: 'العز والفخر.'
+                },
+                {
+                    text: 'جنودنا البواسل هم حماة ______',
+                    options: ['البحر.', 'الوطن.', 'الجبال.'],
+                    correct: 'الوطن.'
+                },
+                {
+                    text: 'نفتخر بانتمائنا للمملكة لأنها أرض ______',
+                    options: ['المغامرات.', 'الأحلام.', 'المجد والعطاء.'],
+                    correct: 'المجد والعطاء.'
+                }
+            ]
+        };
+
+        /* =====================================================================
+           2. حالة اللعبة والتخزين المحلي (localStorage)
+           ===================================================================== */
+        const STORAGE_KEY = 'ya_mal_al_ezz_save_v1';
+
+        let state = {
+            playerName: '',
+            score: 0,
+            unlockedRegions: [],   // المناطق التي تم ترتيب حروفها بنجاح
+            completedRegions: [],  // المناطق التي أُكملت أسئلتها وحصل اللاعب على وسامها
+            phrasesCompleted: false,
+            soundEnabled: true
+        };
+
+        // متغيرات الجلسة الحالية
+        let currentRegionId = null;
+        let currentQuestionIndex = 0;
+        let currentPhraseIndex = 0;
+
+        // متغيرات مرحلة ترتيب الحروف
+        let targetWordClean = '';      // اسم المنطقة بدون مسافات للمقارنة
+        let scrambledTiles = [];       // مصفوفة الحروف المبعثرة { char, used, id }
+        let selectedTileIndices = [];  // ترتيب المؤشرات المختارة من اللاعب
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    state = { ...state, ...parsed };
+                }
+            } catch (e) {
+                console.warn('تعذر قراءة التخزين المحلي:', e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.warn('تعذر الحفظ في التخزين المحلي:', e);
+            }
+        }
+
+        /* =====================================================================
+           3. المؤثرات الصوتية المدمجة (Web Audio API) بدون أي ملفات خارجية
+           ===================================================================== */
+        let audioCtx = null;
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playTone(freq, type, duration, delay = 0, gainVal = 0.18) {
+            if (!state.soundEnabled) return;
+            const ctx = getAudioContext();
+            if (!ctx) return;
+
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+
+            gain.gain.setValueAtTime(0.001, ctx.currentTime + delay);
+            gain.gain.exponentialRampToValueAtTime(gainVal, ctx.currentTime + delay + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.start(ctx.currentTime + delay);
+            osc.stop(ctx.currentTime + delay + duration + 0.03);
+        }
+
+        function playClickSound() {
+            playTone(520, 'sine', 0.08, 0, 0.12);
+        }
+
+        function playCorrectSound() {
+            // نغمة احتفالية صاعدة
+            playTone(523.25, 'triangle', 0.15, 0, 0.2);     // C5
+            playTone(659.25, 'triangle', 0.15, 0.1, 0.2);   // E5
+            playTone(783.99, 'triangle', 0.28, 0.2, 0.22);  // G5
+        }
+
+        function playWrongSound() {
+            // تنبيه لطيف منخفض
+            playTone(260, 'sine', 0.18, 0, 0.18);
+            playTone(210, 'sine', 0.25, 0.14, 0.18);
+        }
+
+        function playFanfareSound() {
+            // احتفالية إكمال المنطقة أو الفوز
+            playTone(523.25, 'triangle', 0.14, 0, 0.2);
+            playTone(659.25, 'triangle', 0.14, 0.11, 0.2);
+            playTone(783.99, 'triangle', 0.14, 0.22, 0.2);
+            playTone(1046.50, 'triangle', 0.42, 0.33, 0.25);
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            saveState();
+            updateSoundButton();
+            if (state.soundEnabled) playClickSound();
+        }
+
+        function updateSoundButton() {
+            const btn = document.getElementById('sound-toggle-btn');
+            btn.textContent = state.soundEnabled ? '🔊' : '🔇';
+        }
+
+        /* =====================================================================
+           4. التنقل بين الشاشات وتحديث الواجهة
+           ===================================================================== */
+        function goToScreen(screenId) {
+            playClickSound();
+            document.querySelectorAll('.screen').forEach(s => {
+                s.classList.remove('active');
+            });
+            const target = document.getElementById(screenId);
+            if (target) {
+                // إعادة تفعيل الحركة الانتقالية بسلاسة
+                void target.offsetWidth;
+                target.classList.add('active');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (screenId === 'screen-home') updateHomeUI();
+            if (screenId === 'screen-map') updateMapUI();
+        }
+
+        function savePlayerName(val) {
+            state.playerName = val.trim();
+            saveState();
+        }
+
+        function updateHomeUI() {
+            const input = document.getElementById('player-name-input');
+            input.value = state.playerName;
+            document.getElementById('home-score-display').textContent = state.score;
+            document.getElementById('home-badges-display').textContent = `${state.completedRegions.length} / 4`;
+
+            const startText = document.getElementById('start-btn-text');
+            if (state.score > 0 || state.completedRegions.length > 0 || state.unlockedRegions.length > 0) {
+                startText.textContent = 'متابعة الرحلة';
+            } else {
+                startText.textContent = 'ابدأ اللعبة';
+            }
+        }
+
+        function startGame() {
+            const inputVal = document.getElementById('player-name-input').value.trim();
+            state.playerName = inputVal || 'البطل السعودي';
+            saveState();
+            goToScreen('screen-map');
+        }
+
+        function openStudentsModal() {
+            playClickSound();
+            const modal = document.getElementById('students-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeStudentsModal() {
+            playClickSound();
+            const modal = document.getElementById('students-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function openInfoModal() {
+            playClickSound();
+            const modal = document.getElementById('info-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeInfoModal() {
+            playClickSound();
+            const modal = document.getElementById('info-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        /* =====================================================================
+           5. إدارة شاشة خريطة المملكة العربية السعودية
+           ===================================================================== */
+        function updateMapUI() {
+            document.getElementById('map-player-name').textContent = `👤 ${state.playerName || 'البطل السعودي'}`;
+            document.getElementById('map-score').textContent = state.score;
+            document.getElementById('map-badges-count').textContent = `${state.completedRegions.length}/4`;
+
+            const regionKeys = ['riyadh', 'makkah', 'jeddah', 'madinah'];
+            const badgesBar = document.getElementById('map-badges-bar');
+            badgesBar.innerHTML = '';
+
+            regionKeys.forEach(key => {
+                const region = GAME_DATA.regions[key];
+                const isCompleted = state.completedRegions.includes(key);
+                const isUnlocked = state.unlockedRegions.includes(key);
+
+                const card = document.getElementById(`card-${key}`);
+                const statusEl = document.getElementById(`status-${key}`);
+                const pinBtn = document.getElementById(`pin-${key}`);
+                const labelEl = document.getElementById(`label-${key}`);
+
+                if (isCompleted) {
+                    card.className = 'w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-emerald-50 border-4 border-saudi-gold shadow-xl p-1.5 flex flex-col items-center justify-center transition-transform group-hover:scale-105 relative';
+                    statusEl.textContent = '✅';
+                    statusEl.className = 'absolute -top-2 -left-2 w-6 h-6 rounded-full bg-saudi-green text-white text-xs font-black flex items-center justify-center shadow border border-white';
+                    pinBtn.classList.remove('map-pin-pulse');
+                    labelEl.classList.remove('hidden');
+                } else if (isUnlocked) {
+                    card.className = 'w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-amber-50 border-3 border-saudi-green shadow-xl p-1.5 flex flex-col items-center justify-center transition-transform group-hover:scale-110 relative';
+                    statusEl.textContent = '🔓';
+                    statusEl.className = 'absolute -top-2 -left-2 w-6 h-6 rounded-full bg-saudi-green text-white text-xs font-black flex items-center justify-center shadow border border-white';
+                    pinBtn.classList.add('map-pin-pulse');
+                    labelEl.classList.remove('hidden');
+                } else {
+                    card.className = 'w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white border-3 border-saudi-wood/60 shadow-xl p-1.5 flex flex-col items-center justify-center transition-transform group-hover:scale-110 relative';
+                    statusEl.textContent = '🔒';
+                    statusEl.className = 'absolute -top-2 -left-2 w-6 h-6 rounded-full bg-saudi-gold text-saudi-brown text-xs font-black flex items-center justify-center shadow border border-white';
+                    pinBtn.classList.add('map-pin-pulse');
+                    labelEl.classList.add('hidden');
+                }
+
+                // تحديث شريط الأوسمة أسفل الخريطة (إخفاء اسم المنطقة حتى يتم فتحها)
+                const badgeItem = document.createElement('div');
+                badgeItem.className = `flex flex-col items-center text-center px-1 ${isCompleted ? 'opacity-100' : 'opacity-40 grayscale'}`;
+                badgeItem.innerHTML = `
+                    <span class="text-xl sm:text-2xl">${region.badgeIcon}</span>
+                    <span class="text-[11px] font-extrabold text-saudi-brown mt-0.5">${(isUnlocked || isCompleted) ? region.name : '؟'}</span>
+                `;
+                badgesBar.appendChild(badgeItem);
+            });
+
+            // إظهار زر الانتقال لفقرة أكمل العبارة الوطنية عند اكتمال المناطق الأربع
+            const phrasesBtn = document.getElementById('go-phrases-btn');
+            if (state.completedRegions.length === 4) {
+                phrasesBtn.classList.remove('hidden');
+                phrasesBtn.classList.add('flex');
+            } else {
+                phrasesBtn.classList.add('hidden');
+                phrasesBtn.classList.remove('flex');
+            }
+        }
+
+        function selectRegion(regionId) {
+            currentRegionId = regionId;
+            if (state.completedRegions.includes(regionId)) {
+                // إذا كانت مكتملة يمكنه مراجعة أسئلتها أو إعادة استكشافها بدون تكرار النقاط
+                startRegionQuiz(regionId);
+            } else if (state.unlockedRegions.includes(regionId)) {
+                startRegionQuiz(regionId);
+            } else {
+                startUnlockPhase(regionId);
+            }
+        }
+
+        /* =====================================================================
+           6. مرحلة فتح المنطقة (ترتيب الحروف المبعثرة)
+           ===================================================================== */
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function startUnlockPhase(regionId) {
+            const region = GAME_DATA.regions[regionId];
+            document.getElementById('unlock-landmark-svg').innerHTML = region.svg;
+            document.getElementById('unlock-hint').textContent = `💡 ${region.hint}`;
+            document.getElementById('unlock-feedback').textContent = '';
+
+            targetWordClean = region.words.join('');
+            const chars = targetWordClean.split('');
+
+            // بعثرة الحروف مع التأكد من أنها ليست مرتبة بالصدفة
+            let shuffled = shuffleArray(chars);
+            let attempts = 0;
+            while (shuffled.join('') === targetWordClean && attempts < 10) {
+                shuffled = shuffleArray(chars);
+                attempts++;
+            }
+
+            scrambledTiles = shuffled.map((ch, idx) => ({
+                id: idx,
+                char: ch,
+                used: false
+            }));
+            selectedTileIndices = [];
+
+            renderUnlockBoard();
+            goToScreen('screen-unlock');
+        }
+
+        function renderUnlockBoard() {
+            const region = GAME_DATA.regions[currentRegionId];
+            const slotsContainer = document.getElementById('target-slots-container');
+            const tilesContainer = document.getElementById('scrambled-letters-container');
+
+            // 1. بناء خانات الحروف مقسمة حسب الكلمات لوضوح القراءة على الجوال
+            slotsContainer.innerHTML = '';
+            let globalSlotIndex = 0;
+
+            region.words.forEach(word => {
+                const wordRow = document.createElement('div');
+                wordRow.className = 'flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap';
+
+                for (let i = 0; i < word.length; i++) {
+                    const slot = document.createElement('div');
+                    const tileIdx = selectedTileIndices[globalSlotIndex];
+                    const hasChar = tileIdx !== undefined;
+
+                    slot.className = `letter-slot w-10 h-11 sm:w-12 sm:h-14 rounded-xl border-2 flex items-center justify-center text-xl sm:text-2xl font-black shadow-xs ${
+                        hasChar
+                            ? 'bg-saudi-dark text-white border-saudi-gold scale-105'
+                            : 'bg-saudi-beige/70 text-saudi-brown border-dashed border-saudi-wood/50'
+                    }`;
+                    slot.textContent = hasChar ? scrambledTiles[tileIdx].char : '';
+                    wordRow.appendChild(slot);
+                    globalSlotIndex++;
+                }
+                slotsContainer.appendChild(wordRow);
+            });
+
+            // 2. بناء أزرار الحروف المبعثرة
+            tilesContainer.innerHTML = '';
+            scrambledTiles.forEach((tile, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.disabled = tile.used;
+                btn.textContent = tile.char;
+                btn.className = 'letter-tile w-11 h-12 sm:w-13 sm:h-14 rounded-xl bg-white border-2 border-saudi-wood text-saudi-brown font-black text-xl sm:text-2xl flex items-center justify-center cursor-pointer hover:bg-saudi-goldLight/40';
+                btn.onclick = () => pickLetterTile(idx);
+                tilesContainer.appendChild(btn);
+            });
+        }
+
+        function pickLetterTile(tileIdx) {
+            if (scrambledTiles[tileIdx].used) return;
+            if (selectedTileIndices.length >= targetWordClean.length) return;
+
+            playClickSound();
+            scrambledTiles[tileIdx].used = true;
+            selectedTileIndices.push(tileIdx);
+            renderUnlockBoard();
+
+            // التحقق عند اكتمال جميع الخانات
+            if (selectedTileIndices.length === targetWordClean.length) {
+                checkUnlockedWord();
+            }
+        }
+
+        function undoLastLetter() {
+            if (selectedTileIndices.length === 0) return;
+            playClickSound();
+            const lastTileIdx = selectedTileIndices.pop();
+            scrambledTiles[lastTileIdx].used = false;
+            document.getElementById('unlock-feedback').textContent = '';
+            renderUnlockBoard();
+        }
+
+        function resetUnlockLetters() {
+            playClickSound();
+            selectedTileIndices = [];
+            scrambledTiles.forEach(t => t.used = false);
+            document.getElementById('unlock-feedback').textContent = '';
+            renderUnlockBoard();
+        }
+
+        function checkUnlockedWord() {
+            const formedWord = selectedTileIndices.map(i => scrambledTiles[i].char).join('');
+            const feedbackEl = document.getElementById('unlock-feedback');
+            const slotsContainer = document.getElementById('target-slots-container');
+
+            if (formedWord === targetWordClean) {
+                playCorrectSound();
+                feedbackEl.textContent = `أحسنت! تم فتح منطقة ${GAME_DATA.regions[currentRegionId].name} 🎉`;
+                feedbackEl.className = 'h-7 text-base font-black text-saudi-green animate-pop';
+
+                if (!state.unlockedRegions.includes(currentRegionId)) {
+                    state.unlockedRegions.push(currentRegionId);
+                    saveState();
+                }
+
+                setTimeout(() => {
+                    startRegionQuiz(currentRegionId);
+                }, 1100);
+            } else {
+                playWrongSound();
+                feedbackEl.textContent = 'ترتيب غير صحيح، حاول مرة أخرى يا بطل!';
+                feedbackEl.className = 'h-7 text-base font-black text-red-600';
+                slotsContainer.classList.add('animate-shake');
+                setTimeout(() => {
+                    slotsContainer.classList.remove('animate-shake');
+                    resetUnlockLetters();
+                }, 850);
+            }
+        }
+
+        /* =====================================================================
+           7. مرحلة أسئلة المنطقة
+           ===================================================================== */
+        let isRegionReplay = false;
+
+        function startRegionQuiz(regionId) {
+            currentRegionId = regionId;
+            currentQuestionIndex = 0;
+            isRegionReplay = state.completedRegions.includes(regionId);
+
+            const region = GAME_DATA.regions[regionId];
+            document.getElementById('quiz-region-title').textContent = `منطقة ${region.name}`;
+            document.getElementById('quiz-score').textContent = state.score;
+
+            renderQuestion();
+            goToScreen('screen-quiz');
+        }
+
+        function renderQuestion() {
+            const region = GAME_DATA.regions[currentRegionId];
+            const total = region.questions.length;
+            const qObj = region.questions[currentQuestionIndex];
+
+            document.getElementById('quiz-progress-text').textContent = `السؤال ${currentQuestionIndex + 1} من ${total}`;
+            document.getElementById('quiz-progress-bar').style.width = `${((currentQuestionIndex + 1) / total) * 100}%`;
+            document.getElementById('quiz-question-text').textContent = qObj.q;
+            document.getElementById('quiz-score').textContent = state.score;
+
+            // إخفاء صندوق النتيجة وزر التالي
+            const feedbackBox = document.getElementById('quiz-feedback-box');
+            feedbackBox.classList.add('hidden');
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.classList.add('hidden');
+            nextBtn.classList.remove('flex');
+
+            const optionsContainer = document.getElementById('quiz-options-container');
+            optionsContainer.innerHTML = '';
+
+            qObj.options.forEach(optionText => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = optionText;
+                btn.className = 'w-full text-right px-5 py-4 rounded-2xl bg-saudi-beige/75 hover:bg-saudi-sand/80 border-2 border-saudi-wood/25 text-saudi-brown font-extrabold text-base sm:text-lg transition-all cursor-pointer flex items-center justify-between';
+                btn.onclick = () => handleQuizAnswer(btn, optionText, qObj.correct);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function handleQuizAnswer(selectedBtn, chosenOption, correctOption) {
+            const optionsContainer = document.getElementById('quiz-options-container');
+            const allBtns = optionsContainer.querySelectorAll('button');
+            allBtns.forEach(b => b.disabled = true);
+
+            const isCorrect = chosenOption === correctOption;
+            const feedbackBox = document.getElementById('quiz-feedback-box');
+            const feedbackTitle = document.getElementById('quiz-feedback-title');
+            const feedbackDetail = document.getElementById('quiz-feedback-detail');
+
+            if (isCorrect) {
+                playCorrectSound();
+                if (!isRegionReplay) {
+                    state.score += 10;
+                    saveState();
+                }
+                selectedBtn.className = 'w-full text-right px-5 py-4 rounded-2xl bg-saudi-green text-white border-2 border-saudi-dark font-black text-base sm:text-lg shadow-md flex items-center justify-between';
+                selectedBtn.innerHTML = `<span>${chosenOption}</span><span>✅</span>`;
+
+                feedbackBox.className = 'mt-5 p-4 rounded-2xl border-2 border-saudi-green bg-emerald-50 text-center animate-pop';
+                feedbackTitle.textContent = isRegionReplay ? 'إجابة صحيحة! 👏' : 'إجابة صحيحة! +10 نقاط 🌟';
+                feedbackTitle.className = 'text-lg font-black text-saudi-dark mb-1';
+                feedbackDetail.textContent = `مجموع نقاطك الحالي: ${state.score} نقطة`;
+                feedbackDetail.className = 'text-sm font-extrabold text-saudi-green';
+            } else {
+                playWrongSound();
+                selectedBtn.className = 'w-full text-right px-5 py-4 rounded-2xl bg-red-600 text-white border-2 border-red-800 font-black text-base sm:text-lg flex items-center justify-between animate-shake';
+                selectedBtn.innerHTML = `<span>${chosenOption}</span><span>❌</span>`;
+
+                // تمييز الإجابة الصحيحة
+                allBtns.forEach(b => {
+                    if (b.textContent === correctOption) {
+                        b.className = 'w-full text-right px-5 py-4 rounded-2xl bg-emerald-100 text-saudi-dark border-2 border-saudi-green font-black text-base sm:text-lg flex items-center justify-between';
+                        b.innerHTML = `<span>${correctOption}</span><span>✅</span>`;
+                    }
+                });
+
+                feedbackBox.className = 'mt-5 p-4 rounded-2xl border-2 border-red-300 bg-red-50 text-center animate-pop';
+                feedbackTitle.textContent = 'إجابة خاطئة! (0 نقاط)';
+                feedbackTitle.className = 'text-lg font-black text-red-700 mb-1';
+                feedbackDetail.textContent = `الإجابة الصحيحة هي: ${correctOption} | مجموع نقاطك: ${state.score}`;
+                feedbackDetail.className = 'text-sm font-bold text-saudi-brown';
+            }
+
+            document.getElementById('quiz-score').textContent = state.score;
+
+            // إظهار زر السؤال التالي أو إنهاء المنطقة
+            const region = GAME_DATA.regions[currentRegionId];
+            const nextBtn = document.getElementById('quiz-next-btn');
+            const nextBtnText = document.getElementById('quiz-next-btn-text');
+
+            if (currentQuestionIndex < region.questions.length - 1) {
+                nextBtnText.textContent = 'السؤال التالي';
+            } else {
+                nextBtnText.textContent = 'إتمام المنطقة واستلام الوسام 🏅';
+            }
+            nextBtn.classList.remove('hidden');
+            nextBtn.classList.add('flex');
+        }
+
+        function nextQuestion() {
+            const region = GAME_DATA.regions[currentRegionId];
+            if (currentQuestionIndex < region.questions.length - 1) {
+                playClickSound();
+                currentQuestionIndex++;
+                renderQuestion();
+            } else {
+                // إكمال المنطقة ومنح الوسام
+                if (!state.completedRegions.includes(currentRegionId)) {
+                    state.completedRegions.push(currentRegionId);
+                    saveState();
+                }
+                showRegionBadgeModal(region);
+            }
+        }
+
+        function showRegionBadgeModal(region) {
+            playFanfareSound();
+            triggerConfetti();
+
+            document.getElementById('badge-modal-subtitle').textContent = `أكملت أسئلة منطقة ${region.name} بنجاح وحصلت على:`;
+            document.getElementById('badge-modal-icon').textContent = region.badgeIcon;
+            document.getElementById('badge-modal-name').textContent = region.badgeName;
+
+            const modal = document.getElementById('badge-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeBadgeModal() {
+            playClickSound();
+            const modal = document.getElementById('badge-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            goToScreen('screen-map');
+        }
+
+        /* =====================================================================
+           8. فقرة أكمل العبارة الوطنية
+           ===================================================================== */
+        function startNationalPhrases() {
+            currentPhraseIndex = 0;
+            renderPhrase();
+            goToScreen('screen-phrases');
+        }
+
+        function renderPhrase() {
+            const total = GAME_DATA.nationalPhrases.length;
+            const pObj = GAME_DATA.nationalPhrases[currentPhraseIndex];
+
+            document.getElementById('phrase-progress-text').textContent = `العبارة ${currentPhraseIndex + 1} من ${total}`;
+            document.getElementById('phrase-score').textContent = state.score;
+            document.getElementById('phrase-text').textContent = pObj.text;
+
+            const feedbackBox = document.getElementById('phrase-feedback-box');
+            feedbackBox.classList.add('hidden');
+            const nextBtn = document.getElementById('phrase-next-btn');
+            nextBtn.classList.add('hidden');
+            nextBtn.classList.remove('flex');
+
+            const optionsContainer = document.getElementById('phrase-options-container');
+            optionsContainer.innerHTML = '';
+
+            pObj.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = opt;
+                btn.className = 'w-full text-center px-5 py-4 rounded-2xl bg-saudi-beige hover:bg-saudi-goldLight/60 border-2 border-saudi-wood/30 text-saudi-brown font-extrabold text-base sm:text-lg transition-all cursor-pointer';
+                btn.onclick = () => handlePhraseAnswer(btn, opt, pObj);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function handlePhraseAnswer(selectedBtn, chosenOpt, pObj) {
+            const optionsContainer = document.getElementById('phrase-options-container');
+            const allBtns = optionsContainer.querySelectorAll('button');
+            allBtns.forEach(b => b.disabled = true);
+
+            const isCorrect = chosenOpt === pObj.correct;
+            const feedbackBox = document.getElementById('phrase-feedback-box');
+            const feedbackTitle = document.getElementById('phrase-feedback-title');
+            const feedbackDetail = document.getElementById('phrase-feedback-detail');
+
+            // استبدال الفراغ بالكلمة الصحيحة في العرض
+            document.getElementById('phrase-text').innerHTML = pObj.text.replace('______', `<span class="text-saudi-green underline decoration-saudi-gold">${pObj.correct}</span>`);
+
+            if (isCorrect) {
+                playCorrectSound();
+                if (!state.phrasesCompleted) {
+                    state.score += 10;
+                    saveState();
+                }
+                selectedBtn.className = 'w-full text-center px-5 py-4 rounded-2xl bg-saudi-green text-white border-2 border-saudi-dark font-black text-base sm:text-lg shadow-md';
+                feedbackBox.className = 'mt-5 p-4 rounded-2xl border-2 border-saudi-green bg-emerald-50 text-center animate-pop';
+                feedbackTitle.textContent = state.phrasesCompleted ? 'عبارة وطنية رائعة! 🇸🇦' : 'رائع! +10 نقاط 🇸🇦';
+                feedbackTitle.className = 'text-lg font-black text-saudi-dark mb-1';
+                feedbackDetail.textContent = `مجموع نقاطك الحالي: ${state.score} نقطة`;
+                feedbackDetail.className = 'text-sm font-extrabold text-saudi-green';
+            } else {
+                playWrongSound();
+                selectedBtn.className = 'w-full text-center px-5 py-4 rounded-2xl bg-red-600 text-white border-2 border-red-800 font-black text-base sm:text-lg animate-shake';
+                allBtns.forEach(b => {
+                    if (b.textContent === pObj.correct) {
+                        b.className = 'w-full text-center px-5 py-4 rounded-2xl bg-emerald-100 text-saudi-dark border-2 border-saudi-green font-black text-base sm:text-lg';
+                    }
+                });
+                feedbackBox.className = 'mt-5 p-4 rounded-2xl border-2 border-red-300 bg-red-50 text-center animate-pop';
+                feedbackTitle.textContent = 'إجابة خاطئة! (0 نقاط)';
+                feedbackTitle.className = 'text-lg font-black text-red-700 mb-1';
+                feedbackDetail.textContent = `الإكمال الصحيح: ${pObj.correct} | مجموع نقاطك: ${state.score}`;
+                feedbackDetail.className = 'text-sm font-bold text-saudi-brown';
+            }
+
+            document.getElementById('phrase-score').textContent = state.score;
+
+            const nextBtn = document.getElementById('phrase-next-btn');
+            const nextBtnText = document.getElementById('phrase-next-btn-text');
+            if (currentPhraseIndex < GAME_DATA.nationalPhrases.length - 1) {
+                nextBtnText.textContent = 'العبارة التالية';
+            } else {
+                nextBtnText.textContent = 'عرض النتيجة النهائية 🏆';
+            }
+            nextBtn.classList.remove('hidden');
+            nextBtn.classList.add('flex');
+        }
+
+        function nextPhrase() {
+            if (currentPhraseIndex < GAME_DATA.nationalPhrases.length - 1) {
+                playClickSound();
+                currentPhraseIndex++;
+                renderPhrase();
+            } else {
+                state.phrasesCompleted = true;
+                saveState();
+                showEndScreen();
+            }
+        }
+
+        /* =====================================================================
+           9. شاشة النهاية وإعادة اللعب
+           ===================================================================== */
+        function showEndScreen() {
+            playFanfareSound();
+            triggerConfetti();
+
+            document.getElementById('end-player-name').textContent = state.playerName || 'البطل السعودي';
+            document.getElementById('end-final-score').textContent = state.score;
+
+            const badgesGrid = document.getElementById('end-badges-grid');
+            badgesGrid.innerHTML = '';
+
+            ['riyadh', 'makkah', 'jeddah', 'madinah'].forEach(key => {
+                const region = GAME_DATA.regions[key];
+                const earned = state.completedRegions.includes(key);
+
+                const card = document.createElement('div');
+                card.className = `p-3 rounded-2xl border-2 flex flex-col items-center justify-center text-center ${
+                    earned ? 'bg-saudi-beige border-saudi-gold shadow-xs' : 'bg-gray-100 border-gray-300 opacity-50'
+                }`;
+                card.innerHTML = `
+                    <span class="text-3xl mb-1">${region.badgeIcon}</span>
+                    <span class="text-xs font-black text-saudi-dark">${region.badgeName}</span>
+                `;
+                badgesGrid.appendChild(card);
+            });
+
+            goToScreen('screen-end');
+        }
+
+        function resetAndReplay() {
+            playClickSound();
+            const keptName = state.playerName;
+            const keptSound = state.soundEnabled;
+
+            state = {
+                playerName: keptName,
+                score: 0,
+                unlockedRegions: [],
+                completedRegions: [],
+                phrasesCompleted: false,
+                soundEnabled: keptSound
+            };
+            saveState();
+            goToScreen('screen-map');
+        }
+
+        /* =====================================================================
+           10. تأثير قصاصات الاحتفال البصرية (Confetti)
+           ===================================================================== */
+        function triggerConfetti() {
+            const container = document.getElementById('confetti-container');
+            const colors = ['#047857', '#d4af37', '#064e3b', '#f5efe6', '#10b981'];
+
+            for (let i = 0; i < 45; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece rounded-xs';
+                piece.style.left = `${Math.random() * 100}vw`;
+                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.animationDuration = `${2 + Math.random() * 2}s`;
+                piece.style.animationDelay = `${Math.random() * 0.4}s`;
+                container.appendChild(piece);
+
+                setTimeout(() => {
+                    piece.remove();
+                }, 4200);
+            }
+        }
+
+        // تهيئة اللعبة عند تحميل الصفحة
+        window.onload = function () {
+            loadState();
+            updateSoundButton();
+            updateHomeUI();
+        };
+    </script>
+</body>
+</html>
